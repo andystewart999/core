@@ -71,7 +71,8 @@ class QBittorrentSwitch(CoordinatorEntity[QBittorrentDataCoordinator], SwitchEnt
         self._attr_device_info = DeviceInfo(
             entry_type=DeviceEntryType.SERVICE,
             identifiers={(DOMAIN, config_entry.entry_id)},
-            manufacturer="QBittorrent",
+            manufacturer="The qBittorrent project",
+            model="qBittorrent",
         )
 
     @property

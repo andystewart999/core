@@ -1,37 +1,127 @@
+# Describes the format for the service calls
+
 get_torrents:
   fields:
     device_id:
-      required: true
+      required: false
+      default: null
       selector:
         device:
           integration: qbittorrent
     torrent_filter:
-      required: true
+      required: false
       example: "all"
       default: "all"
       selector:
         select:
           options:
+            - "all"
             - "active"
             - "inactive"
             - "paused"
-            - "all"
             - "seeding"
             - "started"
             - "errored"
-get_all_torrents:
+    torrent_hashes:
+      required: false
+      example: "0a861ed12bf4f16f67b9a747e149c7e6b1863e51"
+      default: null
+      selector:
+        text:
+
+get_torrents_all:
   fields:
     torrent_filter:
-      required: true
+      required: false
       example: "all"
       default: "all"
       selector:
         select:
           options:
+            - "all"
             - "active"
             - "inactive"
             - "paused"
-            - "all"
             - "seeding"
             - "started"
             - "errored"
+    torrent_hashes:
+      required: false
+      example: "0a861ed12bf4f16f67b9a747e149c7e6b1863e51"
+      default: null
+      selector:
+        text:
+
+delete_torrents:
+  fields:
+    device_id:
+      required: false
+      default: null
+      selector:
+        device:
+          integration: qbittorrent
+    torrent_hashes:
+      required: true
+      example: "0a861ed12bf4f16f67b9a747e149c7e6b1863e51"
+      default: null
+      selector:
+        text:
+    delete_files:
+      required: false
+      example: true
+      default: false
+      selector:
+        boolean:
+
+start_torrents:
+  fields:
+    device_id:
+      required: false
+      default: null
+      selector:
+        device:
+          integration: qbittorrent
+    torrent_filter:
+      required: false
+      example: "all"
+      default: "all"
+      selector:
+        select:
+          options:
+            - "all"
+            - "paused"
+            - "errored"
+    torrent_hashes:
+      required: false
+      example: "0a861ed12bf4f16f67b9a747e149c7e6b1863e51"
+      default: null
+      selector:
+        text:
+
+stop_torrents:
+  fields:
+    device_id:
+      required: false
+      default: null
+      selector:
+        device:
+          integration: qbittorrent
+    torrent_filter:
+      required: false
+      example: "all"
+      default: "all"
+      selector:
+        select:
+          options:
+            - "all"
+            - "active"
+            - "inactive"
+            - "seeding"
+            - "started"
+            - "errored"
+    torrent_hashes:
+      required: false
+      example: "0a861ed12bf4f16f67b9a747e149c7e6b1863e51"
+      default: null
+      selector:
+        text:

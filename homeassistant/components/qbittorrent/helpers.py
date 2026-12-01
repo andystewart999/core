@@ -1,9 +1,12 @@
 """Helper functions for qBittorrent."""
 
+import logging
 from datetime import UTC, datetime
 from typing import Any, cast
 
 from qbittorrentapi import Client, TorrentDictionary, TorrentInfoList
+
+_LOGGER = logging.getLogger(__name__)
 
 
 def setup_client(url: str, username: str, password: str, verify_ssl: bool) -> Client:
@@ -40,10 +43,23 @@ def format_progress(torrent: TorrentDictionary) -> str:
 def format_torrents(
     torrents: TorrentInfoList,
 ) -> dict[str, dict[str, Any]]:
-    """Format a list of torrents."""
+    """Format a list of torrents, using the hash as the key"""
     value = {}
     for torrent in torrents:
         value[str(torrent["name"])] = format_torrent(torrent)
+        # value[str(torrent["hash"])] = format_torrent(torrent)
+
+    return value
+
+
+def get_hashes(
+    torrents: dict[str, dict[str, Any]],
+) -> list[str]:
+    """Return just the hashes from the provided list of torrents."""
+    value = []
+    _LOGGER.error(f"get_hashes: torrents = {torrents}")
+    for torrent_hash in torrents:
+        value.append(torrent_hash)
 
     return value
 
@@ -52,6 +68,7 @@ def format_torrent(torrent: TorrentDictionary) -> dict[str, Any]:
     """Format a single torrent."""
     value = {}
     value["id"] = torrent["hash"]
+    value["name"] = torrent["name"]
     value["added_date"] = format_unix_timestamp(torrent["added_on"])
     value["percent_done"] = format_progress(torrent)
     value["status"] = torrent["state"]

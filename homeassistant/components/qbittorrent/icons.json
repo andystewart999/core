@@ -1,20 +1,55 @@
 {
   "entity": {
     "sensor": {
-      "download_speed": {
-        "default": "mdi:cloud-download"
+      "active_torrents": {
+        "default": "mdi:file-arrow-up-down-outline"
       },
-      "upload_speed": {
-        "default": "mdi:cloud-upload"
+      "all_torrents": {
+        "default": "mdi:file-multiple-outline"
+      },
+      "connection_status": {
+        "default": "mdi:help-network-outline",
+        "state": {
+          "connected": "mdi:check-network-outline",
+          "firewalled": "mdi:security-network",
+          "disconnected": "mdi:close-network-outline"
+        }
+      },
+      "current_status": {
+        "default": "mdi:help-network-outline",
+        "state": {
+          "downloading": "mdi:download-network-outline",
+          "idle": "mdi:network-outline",
+          "seeding": "mdi:upload-network-outline",
+          "up_down": "mdi:download-network-outline"
+        }
+      },
+      "errored_torrents": {
+        "default": "mdi:file-remove-outline"
+      },
+      "inactive_torrents": {
+        "default": "mdi:file-outline"
+      },
+      "paused_torrents": {
+        "default": "mdi:file-clock-outline"
       }
     }
   },
   "services": {
+    "get_torrents": {
+      "service": "mdi:file-search-outline"
+    },
     "get_all_torrents": {
+      "service": "mdi:file-search-outline"
+    },
+    "delete_torrents": {
+      "service": "mdi:file-remove-outline"
+    },
+    "start_torrents": {
       "service": "mdi:file-arrow-up-down-outline"
     },
-    "get_torrents": {
-      "service": "mdi:file-arrow-up-down-outline"
+    "stop_torrents": {
+      "service": "mdi:file-lock-outline"
     }
   }
 }

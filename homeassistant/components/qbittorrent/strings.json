@@ -14,6 +14,22 @@
           "url": "[%key:common::config_flow::data::url%]",
           "username": "[%key:common::config_flow::data::username%]",
           "verify_ssl": "[%key:common::config_flow::data::verify_ssl%]"
+        },
+        "sections": {
+          "events": {
+            "data": {
+              "torrent_added": "Torrent added",
+              "torrent_complete": "Torrent completed",
+              "torrent_removed": "Torrent removed"
+            },
+            "data_description": {
+              "torrent_added": "What to do when a torrent is added",
+              "torrent_complete": "What to do when a torrent is completed, i.e. finished downloading",
+              "torrent_removed": "What to do when a torrent is removed"
+            },
+            "description": "Select any events that should be raised based on client activity since the last poll.\n\nFor each event type, specify if the integration should raise an event, and how multiple torrents for each event should be handled.\n\nTo simplify your automations the torrent field is always a list, even if one event is being raised per torrent.",
+            "name": "Events"
+          }
         }
       }
     }
@@ -33,10 +49,6 @@
       },
       "alltime_upload": {
         "name": "All-time upload"
-      },
-      "completed_torrents": {
-        "name": "Completed torrents",
-        "unit_of_measurement": "[%key:component::qbittorrent::entity::sensor::active_torrents::unit_of_measurement%]"
       },
       "connection_status": {
         "name": "Connection status",
@@ -103,13 +115,66 @@
       "message": "A login error occurred. Please check your username and password."
     }
   },
+  "options": {
+    "step": {
+      "init": {
+        "sections": {
+          "events": {
+            "data": {
+              "torrent_added": "[%key:component::qbittorrent::config::step::user::sections::events::data::torrent_added%]",
+              "torrent_complete": "[%key:component::qbittorrent::config::step::user::sections::events::data::torrent_complete%]",
+              "torrent_removed": "[%key:component::qbittorrent::config::step::user::sections::events::data::torrent_removed%]"
+            },
+            "data_description": {
+              "torrent_added": "[%key:component::qbittorrent::config::step::user::sections::events::data_description::torrent_added%]",
+              "torrent_complete": "[%key:component::qbittorrent::config::step::user::sections::events::data_description::torrent_complete%]",
+              "torrent_removed": "[%key:component::qbittorrent::config::step::user::sections::events::data_description::torrent_removed%]"
+            },
+            "description": "[%key:component::qbittorrent::config::step::user::sections::events::description%]",
+            "name": "[%key:component::qbittorrent::config::step::user::sections::events::name%]"
+          }
+        }
+      }
+    }
+  },
+  "selector": {
+    "torrent_event_selector": {
+      "options": {
+        "combined": "Raise a single event containing all relevant torrents",
+        "disabled": "Do nothing",
+        "per_torrent": "Raise one event per relevant torrent"
+      }
+    }
+  },
   "services": {
+    "delete_torrents": {
+      "description": "Delete one or more torrents, and optionally their associated files. Because of the potentially destructive nature of this action, you must provide all target torrent hashes explicitly.",
+      "fields": {
+        "delete_files": {
+          "description": "Set to True to also delete the torrent's associated files.",
+          "name": "Delete files"
+        },
+        "device_id": {
+          "description": "Which service to grab the list from. If you don't choose a specific service, all connected services will be included.",
+          "name": "[%key:component::qbittorrent::services::get_torrents::fields::device_id::name%]"
+        },
+        "torrent_hashes": {
+          "description": "Select which torrents to delete by hash (separate multiple hashes with a ‘|’).\nHashes can be across multiple services.",
+          "name": "Torrent hashes"
+        }
+      },
+      "name": "Delete torrents"
+    },
     "get_all_torrents": {
-      "description": "Gets a list of current torrents from all instances of qBittorrent",
+      "description": "Gets a list of current torrents from all instances of qBittorrent.",
       "fields": {
         "torrent_filter": {
-          "description": "What kind of torrents you want to return, such as All or Active.",
+          "description": "What state of torrents you want to return, such as All or Active. If not specified, torrents in all states will be returned.",
           "name": "Torrent filter"
+        },
+        "torrent_hashes": {
+          "description": "Optionally filter the list by hash (separate multiple hashes with a ‘|’).",
+          "name": "[%key:component::qbittorrent::services::delete_torrents::fields::torrent_hashes::name%]"
         }
       },
       "name": "Get all torrents"
@@ -118,15 +183,55 @@
       "description": "Gets a list of current torrents",
       "fields": {
         "device_id": {
-          "description": "Which service to grab the list from",
-          "name": "[%key:common::config_flow::data::device%]"
+          "description": "Which service to grab the list from. If you don't choose a specific service, all connected services will be included (effectively the same as `get_all_torrents`).",
+          "name": "Service"
         },
         "torrent_filter": {
-          "description": "What kind of torrents you want to return, such as All or Active.",
-          "name": "Torrent filter"
+          "description": "[%key:component::qbittorrent::services::get_all_torrents::fields::torrent_filter::description%]",
+          "name": "[%key:component::qbittorrent::services::get_all_torrents::fields::torrent_filter::name%]"
+        },
+        "torrent_hashes": {
+          "description": "[%key:component::qbittorrent::services::get_all_torrents::fields::torrent_hashes::description%]",
+          "name": "[%key:component::qbittorrent::services::delete_torrents::fields::torrent_hashes::name%]"
         }
       },
       "name": "Get torrents"
+    },
+    "start_torrents": {
+      "description": "Start one or more torrents.",
+      "fields": {
+        "device_id": {
+          "description": "[%key:component::qbittorrent::services::delete_torrents::fields::device_id::description%]",
+          "name": "[%key:component::qbittorrent::services::get_torrents::fields::device_id::name%]"
+        },
+        "torrent_filter": {
+          "description": "What state of torrents you want to start, such as All or Active. If not specified, torrents in all states will be started.",
+          "name": "[%key:component::qbittorrent::services::get_all_torrents::fields::torrent_filter::name%]"
+        },
+        "torrent_hashes": {
+          "description": "Optionally, filter the list by hash (separate multiple hashes with a ‘|’).\nHashes can be across multiple services.",
+          "name": "[%key:component::qbittorrent::services::delete_torrents::fields::torrent_hashes::name%]"
+        }
+      },
+      "name": "Start torrents"
+    },
+    "stop_torrents": {
+      "description": "Stop one or more torrents.",
+      "fields": {
+        "device_id": {
+          "description": "[%key:component::qbittorrent::services::delete_torrents::fields::device_id::description%]",
+          "name": "[%key:component::qbittorrent::services::get_torrents::fields::device_id::name%]"
+        },
+        "torrent_filter": {
+          "description": "What state of torrents you want to stop, such as All or Active. If not specified, torrents in all states will be stopped.",
+          "name": "[%key:component::qbittorrent::services::get_all_torrents::fields::torrent_filter::name%]"
+        },
+        "torrent_hashes": {
+          "description": "[%key:component::qbittorrent::services::start_torrents::fields::torrent_hashes::description%]",
+          "name": "[%key:component::qbittorrent::services::delete_torrents::fields::torrent_hashes::name%]"
+        }
+      },
+      "name": "Stop torrents"
     }
   }
 }

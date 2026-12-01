@@ -1,0 +1,236 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Device is already configured"
+        },
+        "error": {
+            "cannot_connect": "Failed to connect",
+            "invalid_auth": "Invalid authentication"
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "password": "Password",
+                    "url": "URL",
+                    "username": "Username",
+                    "verify_ssl": "Verify SSL certificate"
+                },
+                "sections": {
+                    "events": {
+                        "name": "Events",
+                        "description": "Select any events that should be raised based on client activity since the last poll.\n\nFor each event type, specify if the integration should raise an event, and how multiple torrents for each event should be handled.\n\n\nTo simplify your automations the torrent field is always a list, even if one event is being raised per torrent.",
+                        "data": {
+                            "torrent_complete": "Torrent completed",
+                            "torrent_added": "Torrent added",
+                            "torrent_removed": "Torrent removed"
+                        },
+                        "data_description": {
+                            "torrent_complete": "What to do when a torrent is completed, i.e. finished downloading",
+                            "torrent_added": "What to do when a torrent is added",
+                            "torrent_removed": "What to do when a torrent is removed"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "options": {
+        "step": {
+            "init": {
+                "sections": {
+                    "events": {
+                        "name": "Events",
+                        "description": "Select any events that should be raised based on client activity since the last poll.\n\nFor each event type, specify if the integration should raise an event, and how multiple torrents for each event should be handled.\n\nTo simplify your automations the torrent field is always a list, even if one event is being raised per torrent.",
+                        "data": {
+                            "torrent_complete": "Torrent completed",
+                            "torrent_added": "Torrent added",
+                            "torrent_removed": "Torrent removed"
+                        },
+                        "data_description": {
+                            "torrent_complete": "What do do when a torrent is completed, i.e. finished downloading",
+                            "torrent_added": "What to do when a torrent is added",
+                            "torrent_removed": "What to do when a torrent is removed"
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "entity": {
+        "sensor": {
+            "active_torrents": {
+                "name": "Active torrents",
+                "unit_of_measurement": "torrents"
+            },
+            "all_torrents": {
+                "name": "All torrents",
+                "unit_of_measurement": "torrents"
+            },
+            "alltime_download": {
+                "name": "All-time download"
+            },
+            "alltime_upload": {
+                "name": "All-time upload"
+            },
+            "connection_status": {
+                "name": "Connection status",
+                "state": {
+                    "connected": "Connected",
+                    "disconnected": "Disconnected",
+                    "firewalled": "Firewalled"
+                }
+            },
+            "current_status": {
+                "name": "Status",
+                "state": {
+                    "downloading": "Downloading",
+                    "idle": "Idle",
+                    "seeding": "Seeding",
+                    "up_down": "Up/Down"
+                }
+            },
+            "download_speed": {
+                "name": "Download speed"
+            },
+            "download_speed_limit": {
+                "name": "Download speed limit"
+            },
+            "errored_torrents": {
+                "name": "Errored torrents",
+                "unit_of_measurement": "torrents"
+            },
+            "global_ratio": {
+                "name": "Global ratio"
+            },
+            "inactive_torrents": {
+                "name": "Inactive torrents",
+                "unit_of_measurement": "torrents"
+            },
+            "paused_torrents": {
+                "name": "Paused torrents",
+                "unit_of_measurement": "torrents"
+            },
+            "upload_speed": {
+                "name": "Upload speed"
+            },
+            "upload_speed_limit": {
+                "name": "Upload speed limit"
+            }
+        },
+        "switch": {
+            "alternative_speed": {
+                "name": "Alternative speed"
+            }
+        }
+    },
+    "exceptions": {
+        "cannot_connect": {
+            "message": "Can't connect to qBittorrent, please check your configuration."
+        },
+        "invalid_device": {
+            "message": "No device with ID {device_id} was found"
+        },
+        "invalid_entry_id": {
+            "message": "No entry with ID {device_id} was found"
+        },
+        "login_error": {
+            "message": "A login error occurred. Please check your username and password."
+        }
+    },
+    "services": {
+        "get_torrents": {
+            "name": "Get torrents",
+            "description": "Gets a list of current torrents",
+            "fields": {
+                "device_id": {
+                    "description": "Which service to grab the list from.  If you don't choose a specific service, all connected services will be included (effectively the same as `get_all_torrents`).",
+                    "name": "Service"
+                },
+                "torrent_filter": {
+                    "description": "What state of torrents you want to return, such as All or Active.  If not specified, torrents in all states will be returned.",
+                    "name": "Torrent filter"
+                },
+                "torrent_hashes": {
+                    "description": "Optionally filter the list by hash (separate multiple hashes with a ‘|’).",
+                    "name": "Torrent hashes"
+                }
+            }
+        },
+        "get_all_torrents": {
+            "name": "Get all torrents",
+            "description": "Gets a list of current torrents from all instances of qBittorrent.",
+            "fields": {
+                "torrent_filter": {
+                    "description": "What state of torrents you want to return, such as All or Active.  If not specified, torrents in all states will be returned.",
+                    "name": "Torrent filter"
+                },
+                "torrent_hashes": {
+                    "description": "Optionally filter the list by hash (separate multiple hashes with a ‘|’).",
+                    "name": "Torrent hashes"
+                }
+            }
+        },        "delete_torrents": {
+            "name": "Delete torrents",
+            "description": "Delete one or more torrents, and optionally their associated files.  Because of the potentially destructive nature of this action, you must provide all target torrent hashes explicitly.",
+            "fields": {
+                "device_id": {
+                    "description": "Which service to grab the list from.  If you don't choose a specific service, all connected services will be included.",
+                    "name": "Service"
+                },
+                "torrent_hashes": {
+                    "description": "Select which torrents to delete by hash (separate multiple hashes with a ‘|’).\nHashes can be across multiple services.",
+                    "name": "Torrent hashes"
+                },
+                "delete_files": {
+                    "description": "Set to True to also delete the torrent's associated files.",
+                    "name": "Delete files"
+                }
+            }
+        },
+        "start_torrents": {
+            "description": "Start one or more torrents.",
+            "fields": {
+                "device_id": {
+                    "description": "Which service to grab the list from.  If you don't choose a specific service, all connected services will be included.",
+                    "name": "Service"
+                },
+                "torrent_filter": {
+                    "description": "What state of torrents you want to start, such as All or Active.  If not specified, torrents in all states will be started.",
+                    "name": "Torrent filter"
+                },
+                "torrent_hashes": {
+                    "description": "Optionally, filter the list by hash (separate multiple hashes with a ‘|’).\nHashes can be across multiple services.",
+                    "name": "Torrent hashes"
+                }
+            },
+            "name": "Start torrents"
+        },
+        "stop_torrents": {
+            "description": "Stop one or more torrents.",
+            "fields": {
+                "device_id": {
+                    "description": "Which service to grab the list from.  If you don't choose a specific service, all connected services will be included.",
+                    "name": "Service"
+                },
+                "torrent_filter": {
+                    "description": "What state of torrents you want to stop, such as All or Active.  If not specified, torrents in all states will be stopped.",
+                    "name": "Torrent filter"
+                },
+                "torrent_hashes": {
+                    "description": "Optionally, filter the list by hash (separate multiple hashes with a ‘|’).\nHashes can be across multiple services.",
+                    "name": "Torrent hashes"
+                }
+            },
+            "name": "Stop torrents"
+        }
+    },
+    "selector": {
+        "torrent_event_selector": {
+            "options": {
+                "disabled": "Do nothing",
+                "per_torrent": "Raise one event per relevant torrent",
+                "combined": "Raise a single event containing all relevant torrents"
+            }
+        }
+    }
+}
